@@ -182,6 +182,7 @@ export default function Reader({
   const [activeChapterTitle, setActiveChapterTitle] = useState<string | null>(
     initialLocation
   );
+  const [readingProgress, setReadingProgress] = useState(0); // NEW
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<HTMLDivElement>(null);
   const lastReportedChapterRef = useRef<string | null>(initialLocation);
@@ -270,6 +271,23 @@ export default function Reader({
       }),
     }).catch(() => {});
   }, [projectId, chapters, initialLocation]);
+
+  // NEW: track scroll position and update a progress indicator
+  useEffect(() => {
+    function onScroll() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setReadingProgress(0);
+        return;
+      }
+      const pct = Math.min(100, Math.max(0, Math.round((scrollTop / docHeight) * 100)));
+      setReadingProgress(pct);
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (chapters.length === 0) return;
@@ -565,6 +583,18 @@ export default function Reader({
     }
   }
 
+  function backToTop() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function nextChapter(currentTitle: string) {
+    const idx = chapters.findIndex((c) => c.title === currentTitle);
+    const next = chapters[idx + 1];
+    if (next) {
+      jumpToChapter(next.title);
+    }
+  }
+
   const canSuggest = forkedFromId !== null;
   const bottomOffset = isMobile ? "5rem" : "6rem";
   const readingWidth =
@@ -598,6 +628,7 @@ export default function Reader({
         </div>
       )}
 
+      {/* Sticky bar with chapters, reading progress, and Aa */}
       <div
         className="nr-surface"
         style={{
@@ -633,28 +664,43 @@ export default function Reader({
             );
           })}
         </div>
-        <button
-          onClick={() => setSettingsOpen((v) => !v)}
-          className="nr-surface-sm"
-          style={{
-            padding: "0.5rem 0.85rem",
-            border: "none",
-            cursor: "pointer",
-            color: "var(--nr-text)",
-            fontSize: "0.85rem",
-            fontWeight: 700,
-            borderRadius: "0.6rem",
-          }}
-          title="Reading settings"
-        >
-          Aa
-        </button>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div
+            style={{
+              fontSize: "0.75rem",
+              color: "var(--nr-text-soft)",
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem",
+            }}
+          >
+            <span>Reading</span>
+            <strong style={{ color: "var(--nr-text)" }}>{readingProgress}%</strong>
+          </div>
+          <button
+            onClick={() => setSettingsOpen((v) => !v)}
+            className="nr-surface-sm"
+            style={{
+              padding: "0.5rem 0.85rem",
+              border: "none",
+              cursor: "pointer",
+              color: "var(--nr-text)",
+              fontSize: "0.85rem",
+              fontWeight: 700,
+              borderRadius: "0.6rem",
+            }}
+            title="Reading settings"
+          >
+            Aa
+          </button>
+        </div>
       </div>
 
-      {chapters.map((chapter) => {
+      {chapters.map((chapter, chapterIndex) => {
         const chapterPassages = passages.filter(
           (p) => p.chapterId === chapter.id
         );
+        const isLastChapter = chapterIndex === chapters.length - 1;
         return (
           <section
             key={chapter.id}
@@ -841,6 +887,43 @@ export default function Reader({
                       </div>
                     );
                   })}
+                </div>
+
+                {/* NEW: bottom of chapter — back to top and next chapter */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginTop: "2.5rem",
+                    paddingTop: "1.25rem",
+                    borderTop: "1px solid var(--nr-shadow-dark)",
+                    gap: "0.75rem",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <button
+                    onClick={backToTop}
+                    className="nr-link"
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      padding: 0,
+                      fontSize: "0.85rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Back to top
+                  </button>
+                  {!isLastChapter && (
+                    <button
+                      onClick={() => nextChapter(chapter.title)}
+                      className="nr-button"
+                      style={{ width: "auto" }}
+                    >
+                      Next chapter
+                    </button>
+                  )}
                 </div>
               </div>
 
