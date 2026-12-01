@@ -46,8 +46,9 @@ export default async function BooksPage({
         <h1
           style={{
             fontSize: "1.6rem",
-            fontWeight: 700,
+            fontWeight: 800,
             color: "var(--nr-text)",
+            letterSpacing: "-0.02em",
             marginBottom: "0.4rem",
           }}
         >
@@ -57,7 +58,7 @@ export default async function BooksPage({
           style={{
             fontSize: "0.9rem",
             color: "var(--nr-text-soft)",
-            marginBottom: "1.25rem",
+            marginBottom: "1.5rem",
           }}
         >
           Every reading project begins with a book. Pick one, or find it faster
@@ -79,12 +80,54 @@ export default async function BooksPage({
         <div className="nr-surface" style={{ padding: "2rem" }}>
           <div
             style={{
-              fontSize: "0.95rem",
-              color: "var(--nr-text-soft)",
-              fontStyle: "italic",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.6rem",
+              alignItems: "flex-start",
+              maxWidth: "32rem",
             }}
           >
-            No books match that search.
+            <div
+              style={{
+                fontSize: "0.7rem",
+                color: "var(--nr-text-soft)",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                fontWeight: 700,
+              }}
+            >
+              No books match
+            </div>
+            <div
+              style={{
+                fontSize: "1.15rem",
+                fontWeight: 700,
+                color: "var(--nr-text)",
+              }}
+            >
+              {term.length > 0 ? "Try a different search" : "The catalog is empty"}
+            </div>
+            <p
+              style={{
+                fontSize: "0.9rem",
+                color: "var(--nr-text-soft)",
+                lineHeight: 1.6,
+                margin: 0,
+              }}
+            >
+              {term.length > 0
+                ? "Search by title or author. For example, Meditations, or Marcus Aurelius."
+                : "No books have been added yet."}
+            </p>
+            {term.length > 0 && (
+              <Link
+                href="/books"
+                className="nr-link"
+                style={{ fontSize: "0.9rem", marginTop: "0.5rem" }}
+              >
+                Clear search
+              </Link>
+            )}
           </div>
         </div>
       ) : (
@@ -140,6 +183,7 @@ export default async function BooksPage({
                     fontWeight: 700,
                     color: "var(--nr-text)",
                     textDecoration: "none",
+                    letterSpacing: "-0.01em",
                   }}
                 >
                   {b.title}
@@ -195,8 +239,9 @@ export default async function BooksPage({
                         color: "var(--nr-text-soft)",
                       }}
                     >
-                      You have {count} project{count === 1 ? "" : "s"} on this
-                      book
+                      You have{" "}
+                      <strong style={{ color: "var(--nr-text)" }}>{count}</strong>{" "}
+                      project{count === 1 ? "" : "s"} on this book
                     </span>
                   )}
                 </div>
