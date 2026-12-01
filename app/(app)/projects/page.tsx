@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { eq, desc, and, count, sql } from "drizzle-orm";
+import { eq, desc, count, and, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   projects,
@@ -25,6 +25,7 @@ export default async function ProjectsPage() {
       bookTitle: books.title,
       bookAuthor: books.author,
       bookSlug: books.slug,
+      bookCoverUrl: books.coverUrl,
     })
     .from(projects)
     .innerJoin(books, eq(projects.bookId, books.id))
@@ -80,8 +81,9 @@ export default async function ProjectsPage() {
           <h1
             style={{
               fontSize: "1.6rem",
-              fontWeight: 700,
+              fontWeight: 800,
               color: "var(--nr-text)",
+              letterSpacing: "-0.02em",
               marginBottom: "0.4rem",
             }}
           >
@@ -93,7 +95,7 @@ export default async function ProjectsPage() {
               color: "var(--nr-text-soft)",
             }}
           >
-            Every project is a reading of a book, with its own notes and
+            Every project is a reading of one book, with its own notes and
             versions.
           </p>
         </div>
@@ -110,12 +112,52 @@ export default async function ProjectsPage() {
         <div className="nr-surface" style={{ padding: "2rem" }}>
           <div
             style={{
-              fontSize: "0.95rem",
-              color: "var(--nr-text-soft)",
-              fontStyle: "italic",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.6rem",
+              alignItems: "flex-start",
+              maxWidth: "32rem",
             }}
           >
-            No projects yet. Start one from a book.
+            <div
+              style={{
+                fontSize: "0.7rem",
+                color: "var(--nr-text-soft)",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                fontWeight: 700,
+              }}
+            >
+              No projects yet
+            </div>
+            <div
+              style={{
+                fontSize: "1.15rem",
+                fontWeight: 700,
+                color: "var(--nr-text)",
+              }}
+            >
+              Start with one book
+            </div>
+            <p
+              style={{
+                fontSize: "0.9rem",
+                color: "var(--nr-text-soft)",
+                lineHeight: 1.6,
+                margin: 0,
+              }}
+            >
+              A reading project is your notes on one book, kept together.
+              Start one from the catalog and everything you write about that
+              book lives in one place.
+            </p>
+            <Link
+              href="/books"
+              className="nr-button"
+              style={{ width: "auto", textDecoration: "none", marginTop: "0.5rem" }}
+            >
+              Browse books
+            </Link>
           </div>
         </div>
       ) : (
@@ -148,9 +190,22 @@ export default async function ProjectsPage() {
                   fontWeight: 700,
                   color: "var(--nr-text-soft)",
                   flexShrink: 0,
+                  overflow: "hidden",
                 }}
               >
-                {p.bookTitle.charAt(0)}
+                {p.bookCoverUrl ? (
+                  <img
+                    src={p.bookCoverUrl}
+                    alt=""
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                    }}
+                  />
+                ) : (
+                  p.bookTitle.charAt(0)
+                )}
               </div>
               <div style={{ flex: 1, minWidth: "16rem" }}>
                 <Link
@@ -160,6 +215,7 @@ export default async function ProjectsPage() {
                     fontWeight: 700,
                     color: "var(--nr-text)",
                     textDecoration: "none",
+                    letterSpacing: "-0.01em",
                   }}
                 >
                   {p.name}
@@ -197,18 +253,22 @@ export default async function ProjectsPage() {
                   }}
                 >
                   <span>
-                    <strong style={{ color: "var(--nr-text)" }}>{notes}</strong>{" "}
+                    <strong style={{ color: "var(--nr-text)", fontSize: "0.95rem" }}>
+                      {notes}
+                    </strong>{" "}
                     note{notes === 1 ? "" : "s"}
                   </span>
                   <span>
-                    <strong style={{ color: "var(--nr-text)" }}>
+                    <strong style={{ color: "var(--nr-text)", fontSize: "0.95rem" }}>
                       {versionTotal}
                     </strong>{" "}
                     version{versionTotal === 1 ? "" : "s"}
                   </span>
                   {openSuggestions > 0 && (
                     <span>
-                      <strong style={{ color: "var(--nr-text)" }}>
+                      <strong
+                        style={{ color: "var(--nr-text)", fontSize: "0.95rem" }}
+                      >
                         {openSuggestions}
                       </strong>{" "}
                       open suggestion{openSuggestions === 1 ? "" : "s"}
@@ -220,6 +280,7 @@ export default async function ProjectsPage() {
                     display: "flex",
                     gap: "0.75rem",
                     flexWrap: "wrap",
+                    alignItems: "center",
                   }}
                 >
                   <Link
@@ -232,7 +293,7 @@ export default async function ProjectsPage() {
                   <Link
                     href={`/projects/${p.id}/versions`}
                     className="nr-link"
-                    style={{ alignSelf: "center", fontSize: "0.9rem" }}
+                    style={{ fontSize: "0.9rem" }}
                   >
                     Reading history
                   </Link>
