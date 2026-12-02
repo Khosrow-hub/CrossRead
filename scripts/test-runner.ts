@@ -1,7 +1,29 @@
-import { spawn } from "child_process";
+import { spawn, execSync } from "child_process";
 import { setTimeout as sleep } from "timers/promises";
 
 const TEST_PORT = 3100;
+
+function killAnythingOnPort(port: number) {
+  try {
+    const out = execSync(`netstat -ano | findstr :${port}`, {
+      encoding: "utf-8",
+    });
+    const pids = new Set<string>();
+    for (const line of out.split("\n")) {
+      const parts = line.trim().split(/\s+/);
+      const pid = parts[parts.length - 1];
+      if (pid && /^\d+$/.test(pid) && pid !== "0") pids.add(pid);
+    }
+    for (const pid of pids) {
+      try {
+        execSync(`taskkill /F /T /PID ${pid}`, { stdio: "ignore" });
+        console.log(`Killed stale process on port ${port} (pid ${pid})`);
+      } catch {}
+    }
+  } catch {
+    // no process on the port, that is fine
+  }
+}
 
 async function waitForServer(url: string, timeoutMs: number): Promise<void> {
   const start = Date.now();
@@ -16,6 +38,9 @@ async function waitForServer(url: string, timeoutMs: number): Promise<void> {
 }
 
 async function main() {
+  killAnythingOnPort(TEST_PORT);
+  await sleep(500);
+
   console.log("Starting test server on port", TEST_PORT);
 
   const server = spawn(
@@ -47,7 +72,6 @@ async function main() {
   server.on("exit", (code) => {
     if (code !== 0 && code !== null) {
       console.error("Server exited with code", code);
-      console.error(serverOutput);
     }
   });
 
@@ -65,11 +89,15 @@ async function main() {
       vitest.on("exit", (code) => resolve(code ?? 1));
     });
 
-    server.kill();
+    try {
+      execSync(`taskkill /F /T /PID ${server.pid}`, { stdio: "ignore" });
+    } catch {}
     process.exit(exitCode);
   } catch (err) {
     console.error("Test runner failed:", err);
-    server.kill();
+    try {
+      execSync(`taskkill /F /T /PID ${server.pid}`, { stdio: "ignore" });
+    } catch {}
     process.exit(1);
   }
 }

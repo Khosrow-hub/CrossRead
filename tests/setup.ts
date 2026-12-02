@@ -1,6 +1,26 @@
-import { config } from "dotenv";
-config({ path: ".env.test" });
+import { defineConfig } from "vitest/config";
+import path from "path";
 
-process.env.DATABASE_URL =
-  process.env.DATABASE_URL ??
-  "postgresql://crossread:crossread_dev@127.0.0.1:5434/crossread_test";
+export default defineConfig({
+  test: {
+    environment: "node",
+    globals: true,
+    setupFiles: ["./tests/setup.ts"],
+    testTimeout: 60000,
+    hookTimeout: 60000,
+    include: ["tests/**/*.test.ts"],
+    pool: "forks",
+    poolOptions: {
+      forks: {
+        singleFork: true,
+      },
+    },
+    sequence: { concurrent: false },
+    fileParallelism: false,
+  },
+  resolve: {
+    alias: {
+      "@": path.resolve(__dirname, "./"),
+    },
+  },
+});
