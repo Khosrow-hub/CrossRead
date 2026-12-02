@@ -85,6 +85,13 @@
       "when": 1794594719760,
       "tag": "0011_worthless_magma",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796246709198,
+      "tag": "0012_flawless_mindworm",
+      "breakpoints": true
     }
   ]
 }

@@ -91,6 +91,28 @@ export const sessions = pgTable(
   })
 );
 
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => ({
+    tokenHashIdx: uniqueIndex("password_reset_tokens_hash_idx").on(
+      table.tokenHash
+    ),
+    userIdIdx: index("password_reset_tokens_user_id_idx").on(table.userId),
+  })
+);
+
 export const books = pgTable(
   "books",
   {
@@ -422,6 +444,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   notificationsCaused: many(notifications, {
     relationName: "notificationActor",
   }),
+  passwordResetTokens: many(passwordResetTokens),
 }));
 
 export const sessionsRelations = relations(sessions, ({ one }) => ({
@@ -430,6 +453,16 @@ export const sessionsRelations = relations(sessions, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+export const passwordResetTokensRelations = relations(
+  passwordResetTokens,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [passwordResetTokens.userId],
+      references: [users.id],
+    }),
+  })
+);
 
 export const booksRelations = relations(books, ({ many }) => ({
   chapters: many(chapters),
@@ -598,6 +631,9 @@ export type NewUser = typeof users.$inferInsert;
 
 export type Session = typeof sessions.$inferSelect;
 export type NewSession = typeof sessions.$inferInsert;
+
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type NewPasswordResetToken = typeof passwordResetTokens.$inferInsert;
 
 export type Book = typeof books.$inferSelect;
 export type NewBook = typeof books.$inferInsert;

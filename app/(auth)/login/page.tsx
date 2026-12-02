@@ -58,7 +58,7 @@ export default function LoginPage() {
           />
         </div>
 
-        <div style={{ marginBottom: "1.5rem" }}>
+        <div style={{ marginBottom: "0.75rem" }}>
           <label className="nr-auth-label" htmlFor="password">
             Password
           </label>
@@ -71,6 +71,22 @@ export default function LoginPage() {
             autoComplete="current-password"
             required
           />
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            marginBottom: "1.5rem",
+          }}
+        >
+          <Link
+            href="/forgot-password"
+            className="nr-link"
+            style={{ fontSize: "0.8rem" }}
+          >
+            Forgot password
+          </Link>
         </div>
 
         <button type="submit" className="nr-button" disabled={loading}>
