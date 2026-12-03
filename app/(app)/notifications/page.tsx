@@ -80,92 +80,178 @@ export default async function NotificationsPage() {
       and(eq(notifications.userId, user.id), eq(notifications.isRead, false))
     );
 
+  const unread = rows.filter((r) => !r.isRead).length;
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-      <div className="nr-surface" style={{ padding: "2rem" }}>
-        <h1
-          style={{
-            fontSize: "1.6rem",
-            fontWeight: 700,
-            color: "var(--nr-text)",
-            marginBottom: "0.4rem",
-          }}
-        >
-          Notifications
-        </h1>
-        <p style={{ fontSize: "0.9rem", color: "var(--nr-text-soft)" }}>
-          Activity on your projects and your notes.
-        </p>
+      <div
+        className="nr-surface"
+        style={{
+          padding: "2rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
+          gap: "1rem",
+          flexWrap: "wrap",
+        }}
+      >
+        <div>
+          <h1
+            style={{
+              fontSize: "1.6rem",
+              fontWeight: 800,
+              color: "var(--nr-text)",
+              letterSpacing: "-0.02em",
+              marginBottom: "0.4rem",
+            }}
+          >
+            Notifications
+          </h1>
+          <p
+            style={{
+              fontSize: "0.9rem",
+              color: "var(--nr-text-soft)",
+            }}
+          >
+            Activity on your projects and your notes.
+          </p>
+        </div>
+        {unread > 0 && (
+          <div
+            className="nr-inset"
+            style={{
+              padding: "0.5rem 0.9rem",
+              borderRadius: "0.6rem",
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              color: "var(--nr-text)",
+            }}
+          >
+            {unread} new
+          </div>
+        )}
       </div>
 
       {rows.length === 0 ? (
         <div className="nr-surface" style={{ padding: "2rem" }}>
-          <p
+          <div
             style={{
-              fontSize: "0.95rem",
-              color: "var(--nr-text-soft)",
-              fontStyle: "italic",
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.6rem",
+              alignItems: "flex-start",
+              maxWidth: "32rem",
             }}
           >
-            No notifications yet. When another reader forks your project, or
-            responds to your note, it will appear here.
-          </p>
-        </div>
-      ) : (
-        rows.map((n) => {
-          const actor = n.actorDisplayName ?? n.actorUsername;
-          return (
-            <Link
-              key={n.id}
-              href={linkFor(n.type, n.projectId, n.suggestionId)}
-              className="nr-surface"
+            <div
               style={{
-                padding: "1.25rem 1.5rem",
-                textDecoration: "none",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "1rem",
-                flexWrap: "wrap",
-                opacity: n.isRead ? 0.7 : 1,
+                fontSize: "0.7rem",
+                color: "var(--nr-text-soft)",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                fontWeight: 700,
               }}
             >
-              <div>
-                <div
-                  style={{
-                    fontSize: "0.95rem",
-                    color: "var(--nr-text)",
-                    fontWeight: n.isRead ? 500 : 700,
-                  }}
-                >
-                  {messageFor(n.type, actor, n.projectName)}
-                </div>
-                <div
-                  style={{
-                    fontSize: "0.8rem",
-                    color: "var(--nr-text-soft)",
-                    marginTop: "0.25rem",
-                  }}
-                >
-                  {relativeTime(n.createdAt)}
-                </div>
-              </div>
-              {!n.isRead && (
-                <span
-                  style={{
-                    fontSize: "0.7rem",
-                    fontWeight: 700,
-                    color: "var(--nr-accent)",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
-                  }}
-                >
-                  New
-                </span>
-              )}
+              No notifications yet
+            </div>
+            <div
+              style={{
+                fontSize: "1.15rem",
+                fontWeight: 700,
+                color: "var(--nr-text)",
+              }}
+            >
+              Quiet for now
+            </div>
+            <p
+              style={{
+                fontSize: "0.9rem",
+                color: "var(--nr-text-soft)",
+                lineHeight: 1.6,
+                margin: 0,
+              }}
+            >
+              When another reader forks your project, suggests an edit, or
+              replies to one of your notes, it appears here.
+            </p>
+            <Link
+              href="/library"
+              className="nr-button"
+              style={{
+                width: "auto",
+                textDecoration: "none",
+                marginTop: "0.5rem",
+              }}
+            >
+              Back to library
             </Link>
-          );
-        })
+          </div>
+        </div>
+      ) : (
+        <div className="nr-surface" style={{ padding: "0.5rem" }}>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+            {rows.map((n, index) => {
+              const actor = n.actorDisplayName ?? n.actorUsername;
+              const isLast = index === rows.length - 1;
+              return (
+                <li
+                  key={n.id}
+                  style={{
+                    borderBottom: isLast
+                      ? "none"
+                      : "1px solid var(--nr-shadow-dark)",
+                  }}
+                >
+                  <Link
+                    href={linkFor(n.type, n.projectId, n.suggestionId)}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "1rem 1.25rem",
+                      textDecoration: "none",
+                      gap: "1rem",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div style={{ flex: 1, minWidth: "12rem" }}>
+                      <div
+                        style={{
+                          fontSize: "0.95rem",
+                          color: "var(--nr-text)",
+                          fontWeight: n.isRead ? 500 : 700,
+                        }}
+                      >
+                        {messageFor(n.type, actor, n.projectName)}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "0.8rem",
+                          color: "var(--nr-text-soft)",
+                          marginTop: "0.25rem",
+                        }}
+                      >
+                        {relativeTime(n.createdAt)}
+                      </div>
+                    </div>
+                    {!n.isRead && (
+                      <span
+                        style={{
+                          display: "inline-block",
+                          width: "0.5rem",
+                          height: "0.5rem",
+                          borderRadius: "50%",
+                          background: "var(--nr-accent)",
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
     </div>
   );

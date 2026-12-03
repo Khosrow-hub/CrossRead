@@ -12,8 +12,9 @@ export default async function SettingsPage() {
         <h1
           style={{
             fontSize: "1.6rem",
-            fontWeight: 700,
+            fontWeight: 800,
             color: "var(--nr-text)",
+            letterSpacing: "-0.02em",
             marginBottom: "0.4rem",
           }}
         >
@@ -23,7 +24,7 @@ export default async function SettingsPage() {
           style={{
             fontSize: "0.9rem",
             color: "var(--nr-text-soft)",
-            marginBottom: "1.75rem",
+            marginBottom: "2rem",
           }}
         >
           These details appear on your projects and on suggestions you send.
@@ -39,27 +40,93 @@ export default async function SettingsPage() {
       <div className="nr-surface" style={{ padding: "2rem" }}>
         <div
           style={{
-            fontSize: "0.75rem",
+            fontSize: "0.7rem",
             color: "var(--nr-text-soft)",
             textTransform: "uppercase",
-            letterSpacing: "0.08em",
-            marginBottom: "1rem",
+            letterSpacing: "0.1em",
+            fontWeight: 700,
+            marginBottom: "1.25rem",
           }}
         >
           Account
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(14rem, 1fr))",
+            gap: "1.25rem",
+          }}
+        >
           <div>
-            <div className="nr-label">Username</div>
-            <div style={{ color: "var(--nr-text)" }}>@{user.username}</div>
+            <div
+              style={{
+                fontSize: "0.7rem",
+                color: "var(--nr-text-soft)",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                fontWeight: 700,
+                marginBottom: "0.35rem",
+              }}
+            >
+              Username
+            </div>
+            <div
+              style={{
+                fontSize: "0.95rem",
+                fontWeight: 700,
+                color: "var(--nr-text)",
+              }}
+            >
+              @{user.username}
+            </div>
           </div>
+
           <div>
-            <div className="nr-label">Email</div>
-            <div style={{ color: "var(--nr-text)" }}>{user.email}</div>
+            <div
+              style={{
+                fontSize: "0.7rem",
+                color: "var(--nr-text-soft)",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                fontWeight: 700,
+                marginBottom: "0.35rem",
+              }}
+            >
+              Email
+            </div>
+            <div
+              style={{
+                fontSize: "0.95rem",
+                fontWeight: 700,
+                color: "var(--nr-text)",
+                wordBreak: "break-all",
+              }}
+            >
+              {user.email}
+            </div>
           </div>
+
           <div>
-            <div className="nr-label">Joined</div>
-            <div style={{ color: "var(--nr-text)" }}>
+            <div
+              style={{
+                fontSize: "0.7rem",
+                color: "var(--nr-text-soft)",
+                textTransform: "uppercase",
+                letterSpacing: "0.1em",
+                fontWeight: 700,
+                marginBottom: "0.35rem",
+              }}
+            >
+              Joined
+            </div>
+            <div
+              style={{
+                fontSize: "0.95rem",
+                fontWeight: 700,
+                color: "var(--nr-text)",
+              }}
+            >
               {user.createdAt.toLocaleDateString()}
             </div>
           </div>
@@ -69,43 +136,62 @@ export default async function SettingsPage() {
       <div className="nr-surface" style={{ padding: "2rem" }}>
         <div
           style={{
-            fontSize: "0.75rem",
+            fontSize: "0.7rem",
             color: "var(--nr-text-soft)",
             textTransform: "uppercase",
-            letterSpacing: "0.08em",
-            marginBottom: "1rem",
+            letterSpacing: "0.1em",
+            fontWeight: 700,
+            marginBottom: "1.25rem",
           }}
         >
           Legal
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-          <Link href="/terms" className="nr-link" style={{ fontSize: "0.9rem" }}>
-            Terms of Service
-          </Link>
-          <Link
-            href="/privacy"
-            className="nr-link"
-            style={{ fontSize: "0.9rem" }}
-          >
-            Privacy Policy
-          </Link>
-          <Link
-            href="/cookies"
-            className="nr-link"
-            style={{ fontSize: "0.9rem" }}
-          >
-            Cookies
-          </Link>
-        </div>
+
+        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+          <li style={{ marginBottom: "0.6rem" }}>
+            <Link
+              href="/terms"
+              className="nr-link"
+              style={{ fontSize: "0.9rem" }}
+            >
+              Terms of Service
+            </Link>
+          </li>
+          <li style={{ marginBottom: "0.6rem" }}>
+            <Link
+              href="/privacy"
+              className="nr-link"
+              style={{ fontSize: "0.9rem" }}
+            >
+              Privacy Policy
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/cookies"
+              className="nr-link"
+              style={{ fontSize: "0.9rem" }}
+            >
+              Cookies
+            </Link>
+          </li>
+        </ul>
       </div>
 
-      <div className="nr-surface" style={{ padding: "2rem" }}>
+      <div
+        className="nr-surface"
+        style={{
+          padding: "2rem",
+          border: "1px solid rgba(192, 57, 43, 0.15)",
+        }}
+      >
         <div
           style={{
-            fontSize: "0.75rem",
-            color: "var(--nr-text-soft)",
+            fontSize: "0.7rem",
+            color: "#c0392b",
             textTransform: "uppercase",
-            letterSpacing: "0.08em",
+            letterSpacing: "0.1em",
+            fontWeight: 700,
             marginBottom: "1rem",
           }}
         >
@@ -115,8 +201,9 @@ export default async function SettingsPage() {
           style={{
             fontSize: "0.9rem",
             color: "var(--nr-text)",
-            marginBottom: "1rem",
+            marginBottom: "1.25rem",
             lineHeight: 1.6,
+            maxWidth: "36rem",
           }}
         >
           Deleting your account removes everything you have written: projects,
